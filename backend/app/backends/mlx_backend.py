@@ -16,8 +16,9 @@ class MlxTranslationBackend(TranslationBackend):
 
     name = "mlx"
 
-    def __init__(self, model_id: str) -> None:
+    def __init__(self, model_id: str, adapter_path: str | None = None) -> None:
         self.model_id = model_id
+        self.adapter_path = adapter_path
         self._model: Any = None
         self._tokenizer: Any = None
         self._load_lock = threading.Lock()
@@ -42,10 +43,13 @@ class MlxTranslationBackend(TranslationBackend):
                     "UI確認だけ行う場合は PLAMO_BACKEND=mock を設定してください。"
                 ) from exc
 
-            self._model, self._tokenizer = load(
-                self.model_id,
-                tokenizer_config={"trust_remote_code": True},
-            )
+            load_kwargs: dict[str, Any] = {
+                "tokenizer_config": {"trust_remote_code": True},
+            }
+            if self.adapter_path:
+                load_kwargs["adapter_path"] = self.adapter_path
+
+            self._model, self._tokenizer = load(self.model_id, **load_kwargs)
 
     def stream_generate(self, prompt: str, max_tokens: int) -> Iterator[str]:
         self._ensure_loaded()

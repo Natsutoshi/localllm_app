@@ -114,6 +114,7 @@ export function App() {
           {health ? (
             <span>
               {health.backend.toUpperCase()} · {health.model_id}
+              {health.adapter_path ? " · +LoRA" : ""}
             </span>
           ) : (
             <span>Backend 未接続 (port 8000)</span>

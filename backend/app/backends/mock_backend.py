@@ -23,9 +23,15 @@ class MockTranslationBackend(TranslationBackend):
 
     name = "mock"
 
-    def __init__(self, model_id: str, delay_seconds: float = 0.015) -> None:
+    def __init__(
+        self,
+        model_id: str,
+        delay_seconds: float = 0.015,
+        adapter_path: str | None = None,
+    ) -> None:
         self.model_id = model_id
         self.delay_seconds = delay_seconds
+        self.adapter_path = adapter_path
 
     @property
     def is_loaded(self) -> bool:
