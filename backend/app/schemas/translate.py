@@ -44,3 +44,4 @@ class HealthResponse(BaseModel):
     backend: str
     model_id: str
     model_loaded: bool
+    adapter_path: str | None = None

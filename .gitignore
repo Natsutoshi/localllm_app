@@ -16,11 +16,24 @@ frontend/.vite/
 backend/.env
 frontend/.env.local
 
-# Local model weights (do not commit multi-GB model files)
+# Local model weights & trained adapters (do not commit multi-GB / binary artifacts)
 models/*
 !models/.gitkeep
 *.gguf
 *.safetensors
+
+# Fine-tuning context bucket & generated datasets (may contain private documents)
+data/context_docs/parallel/*
+!data/context_docs/parallel/.gitkeep
+data/context_docs/glossary/*
+!data/context_docs/glossary/.gitkeep
+data/context_docs/documents/*
+!data/context_docs/documents/.gitkeep
+data/generated/
+data/processed/
+
+# Logs & scheduler lock files
+logs/
 
 # macOS / Editor
 .DS_Store

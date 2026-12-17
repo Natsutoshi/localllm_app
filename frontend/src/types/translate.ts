@@ -10,6 +10,7 @@ export interface HealthStatus {
   backend: string;
   model_id: string;
   model_loaded: boolean;
+  adapter_path?: string | null;
 }
 
 export interface TranslateRequest {

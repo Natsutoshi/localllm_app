@@ -18,13 +18,32 @@ def _parse_origins(raw: str) -> list[str]:
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
+def _parse_optional_path(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    stripped = raw.strip()
+    if not stripped:
+        return None
+    path = Path(stripped).expanduser()
+    if not path.is_absolute():
+        path = (_BACKEND_DIR / path).resolve()
+    return str(path)
+
+
 @dataclass(frozen=True)
 class Settings:
-    backend: str = field(default_factory=lambda: os.getenv("PLAMO_BACKEND", "mlx").lower())
+    backend: str = field(default_factory=lambda: os.getenv("PLAMO_BACKEND", "auto").lower())
     model_id: str = field(
         default_factory=lambda: os.getenv(
             "PLAMO_MODEL_ID", "pfnet/plamo-3-translate-2b-MLX-4bit"
         )
+    )
+    adapter_path: str | None = field(
+        default_factory=lambda: _parse_optional_path(os.getenv("PLAMO_ADAPTER_PATH"))
+    )
+    cuda_4bit: bool = field(
+        default_factory=lambda: os.getenv("PLAMO_CUDA_4BIT", "true").lower()
+        in {"1", "true", "yes"}
     )
     prompt_format: str = field(
         default_factory=lambda: os.getenv("PLAMO_PROMPT_FORMAT", "plamo3").lower()

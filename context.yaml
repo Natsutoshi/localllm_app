@@ -1,0 +1,93 @@
+# PLaMo Local Translate — Fine-tuning & Context Bucket Configuration (Mac MLX / Linux CUDA)
+# 使い方:
+#   ./scripts/run_finetune.sh --config context.yaml --step all --dry-run
+#   ./scripts/run_finetune.sh --config context.yaml --step all
+
+project:
+  name: domain_ja_en
+  source_lang: en
+  target_lang: ja
+
+bucket:
+  # 相対パスはこの context.yaml の場所（プロジェクトルート）基準で解決されます
+  root_dir: data/context_docs
+
+  # 1. 対訳データ（CSV / TSV / JSONL）
+  #    列/キー例: source, target（または en, ja など言語コード名）
+  parallel:
+    enabled: true
+    dir: parallel
+    weight: 1.0
+
+  # 2. 用語集（CSV / TSV / YAML）
+  #    列/キー例: source, target（任意で example_source, example_target）
+  glossary:
+    enabled: true
+    dir: glossary
+    use_in_training: true
+    use_in_inference: true
+
+  # 3. 単一言語の生文書（.md / .txt / .pdf）
+  #    ベースモデルで逆翻訳（Back-Translation）して擬似対訳を生成します
+  documents:
+    enabled: true
+    dir: documents
+    # 生文書の言語（target_lang と一致させると、逆翻訳で「出力＝元の自然な文書」のペアになります）
+    doc_lang: ja
+    strategy: back_translate
+    cache_dir: data/generated/back_translated
+    max_pairs: 1000
+    chunk_max_chars: 600
+    min_chars: 15
+    min_length_ratio: 0.15
+    max_length_ratio: 6.0
+
+dataset:
+  output_dir: data/processed/domain_ja_en
+  valid_ratio: 0.1
+  min_valid_samples: 1
+  max_chars: 1500
+  seed: 42
+
+model:
+  # 実行ランタイム: "auto" (macOS arm64 -> mlx, Linux/WSL2 -> cuda) / "mlx" / "cuda"
+  runtime: auto
+  # ランタイム別の既定モデル（base_model を明示指定した場合はそちらが優先されます）
+  base_model: null
+  mlx_base_model: pfnet/plamo-3-translate-2b-MLX-4bit
+  cuda_base_model: pfnet/plamo-3-translate-2b
+  prompt_format: plamo3
+  # 逆翻訳用バックエンド: "auto" (runtime に追従) / "mlx" / "cuda" / "mock"
+  backtranslate_backend: auto
+  backtranslate_max_tokens: 1024
+
+training:
+  fine_tune_type: lora
+  adapter_path: models/adapters/domain_ja_en
+  mask_prompt: true
+  iters: 300
+  batch_size: 2
+  grad_accumulation_steps: 1
+  learning_rate: 1.0e-5
+  num_layers: 8
+  steps_per_report: 10
+  steps_per_eval: 50
+  save_every: 100
+  val_batches: 25
+  max_seq_length: 2048
+  grad_checkpoint: true
+  lora_parameters:
+    rank: 8
+    dropout: 0.05
+    scale: 20.0
+  # Linux / WSL2 (NVIDIA GPU / PyTorch + PEFT + bitsandbytes) 固有設定
+  cuda:
+    use_4bit: true
+    bnb_4bit_quant_type: nf4
+    bnb_4bit_use_double_quant: true
+    compute_dtype: auto          # auto (bf16 if supported else fp16) / bf16 / fp16
+    optim: paged_adamw_8bit      # paged_adamw_8bit / adamw_torch
+    target_modules: all-linear   # "all-linear" またはモジュール名リスト
+    warmup_ratio: 0.05
+    weight_decay: 0.01
+    logging_steps: 10

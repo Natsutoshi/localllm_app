@@ -11,6 +11,7 @@ class TranslationBackend(ABC):
 
     name: str
     model_id: str
+    adapter_path: str | None = None
 
     @property
     @abstractmethod

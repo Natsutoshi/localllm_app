@@ -33,6 +33,7 @@ async def health(request: Request) -> HealthResponse:
         backend=service.backend.name,
         model_id=service.backend.model_id,
         model_loaded=service.backend.is_loaded,
+        adapter_path=service.backend.adapter_path,
     )
 
 
